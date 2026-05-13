@@ -1,0 +1,555 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Атака Титанов - База данных Разведкорпуса{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Герой-секция с эффектом стены */
+    .hero-section {
+        position: relative;
+        min-height: 90vh;
+        background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 100%), 
+                    url('https://i.pinimg.com/originals/7a/7e/2d/7a7e2d7f9d4b3f8c5e7a1b9d4f2e8a3c.jpg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    /* Эффект "Крыльев Свободы" на фоне */
+    .hero-section::before {
+        content: '🦅';
+        position: absolute;
+        font-size: 300px;
+        opacity: 0.05;
+        bottom: -50px;
+        right: -50px;
+        transform: rotate(-15deg);
+        pointer-events: none;
+    }
+    
+    .hero-content {
+        text-align: center;
+        z-index: 2;
+        animation: fadeInUp 1.5s ease;
+    }
+    
+    .hero-title {
+        font-family: 'Cinzel', serif;
+        font-size: 4rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 5px;
+        background: linear-gradient(135deg, #c9a03d 0%, #ffd700 50%, #c9a03d 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .hero-subtitle {
+        font-size: 1.3rem;
+        margin-top: 20px;
+        color: #e0e0e0;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    /* Статистика */
+    .stats-section {
+        background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+        padding: 60px 0;
+        margin-top: -50px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 30px;
+        background: rgba(30, 30, 40, 0.6);
+        border-radius: 15px;
+        border: 1px solid rgba(201, 160, 61, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--aot-gold);
+        box-shadow: 0 5px 20px rgba(201, 160, 61, 0.2);
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: bold;
+        color: var(--aot-gold);
+        font-family: 'Cinzel', serif;
+    }
+    
+    .stat-label {
+        font-size: 1.1rem;
+        margin-top: 10px;
+        color: #b0b0b0;
+    }
+    
+    /* Секция "9 титанов" */
+    .titans-showcase {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #0a0a0f 0%, #14141f 100%);
+    }
+    
+    .section-title {
+        text-align: center;
+        font-family: 'Cinzel', serif;
+        font-size: 2.5rem;
+        margin-bottom: 50px;
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--aot-gold), transparent);
+    }
+    
+    .titan-item {
+        text-align: center;
+        padding: 20px;
+        background: rgba(20, 20, 30, 0.5);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .titan-item:hover {
+        background: rgba(201, 160, 61, 0.1);
+        transform: scale(1.05);
+    }
+    
+    .titan-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    
+    .titan-name {
+        font-weight: bold;
+        font-size: 1rem;
+        color: var(--aot-gold);
+    }
+    
+    /* Секция "Известные персонажи" */
+    .featured-characters {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #0d0d12 0%, #181824 100%);
+    }
+    
+    .featured-card {
+        background: rgba(30, 30, 40, 0.8);
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        height: 100%;
+        position: relative;
+    }
+    
+    .featured-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    
+    .featured-image {
+        height: 300px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .featured-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .featured-card:hover .featured-image img {
+        transform: scale(1.1);
+    }
+    
+    .featured-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        padding: 20px;
+    }
+    
+    .featured-name {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin: 0;
+        color: var(--aot-gold);
+    }
+    
+    .featured-info {
+        padding: 20px;
+    }
+    
+    .quote-section {
+        background: linear-gradient(135deg, rgba(139, 0, 0, 0.9), rgba(0,0,0,0.9)), 
+                    url('https://i.pinimg.com/originals/8f/2e/8d/8f2e8d4a3b5c6d7e8f9a0b1c2d3e4f5g.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        padding: 100px 0;
+        text-align: center;
+    }
+    
+    .quote-text {
+        font-size: 1.8rem;
+        font-style: italic;
+        font-family: 'Cinzel', serif;
+        max-width: 800px;
+        margin: 0 auto;
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    .quote-author {
+        margin-top: 20px;
+        font-size: 1.2rem;
+        color: var(--aot-gold);
+    }
+    
+    /* CTA секция */
+    .cta-section {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+    
+    .btn-giant {
+        padding: 15px 50px;
+        font-size: 1.2rem;
+        margin: 10px;
+    }
+    
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+        .stat-number {
+            font-size: 2rem;
+        }
+        .quote-text {
+            font-size: 1.2rem;
+        }
+    }
+    
+    /* Счетчик анимации */
+    .counter {
+        animation: countUp 2s ease-out;
+    }
+    
+    @keyframes countUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block hero %}
+<!-- Герой-секция -->
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">進撃の巨人</h1>
+        <p class="hero-subtitle">База данных Разведкорпуса • Энциклопедия мира Атаки Титанов</p>
+        <div class="mt-5">
+            <a href="{% url 'character_list' %}" class="btn btn-aot btn-lg btn-giant">
+                <i class="fas fa-users"></i> Исследовать персонажей
+            </a>
+            <a href="/api/" class="btn btn-outline-light btn-lg btn-giant">
+                <i class="fas fa-code"></i> API Документация
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Секция статистики -->
+<div class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" id="characterCount">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-user"></i> Персонажей
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" id="titanCount">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-dragon"></i> Титанов
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" id="shifterCount">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-paw"></i> Людей-титанов
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" id="divisionCount">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-shield-alt"></i> Подразделений
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Секция "9 особых титанов" -->
+<div class="titans-showcase">
+    <div class="container">
+        <h2 class="section-title">⚔️ Девять особых титанов ⚔️</h2>
+        <div class="row" id="nineTitans">
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">🔥</div>
+                    <div class="titan-name">Колоссальный</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">🛡️</div>
+                    <div class="titan-name">Броненосный</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">👩</div>
+                    <div class="titan-name">Женский</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">🐒</div>
+                    <div class="titan-name">Звериный</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">🦷</div>
+                    <div class="titan-name">Челюстной</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">🛒</div>
+                    <div class="titan-name">Перевозчик</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">🔨</div>
+                    <div class="titan-name">Молот Войны</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">👊</div>
+                    <div class="titan-name">Атакующий</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 offset-md-4 mb-4">
+                <div class="titan-item">
+                    <div class="titan-icon">👑</div>
+                    <div class="titan-name">Прародитель</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Секция "Известные персонажи" -->
+<div class="featured-characters">
+    <div class="container">
+        <h2 class="section-title">🌟 Легендарные воины 🌟</h2>
+        <div class="row" id="featuredCharacters">
+            <!-- Данные будут загружены через JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- Цитата -->
+<div class="quote-section">
+    <div class="container">
+        <div class="quote-text">
+            "Если мы не победим, мы умрём. Если мы победим, мы выживем. Если мы не будем сражаться, мы не сможем победить!"
+        </div>
+        <div class="quote-author">
+            — Эрен Йегер, 15-й командир Разведкорпуса
+        </div>
+    </div>
+</div>
+
+<!-- CTA Секция -->
+<div class="cta-section">
+    <div class="container text-center">
+        <h2 class="mb-4">Готовы исследовать мир Атаки Титанов?</h2>
+        <p class="mb-4">Присоединяйтесь к Разведкорпусу и узнайте всё о титанах, персонажах и битвах</p>
+        <a href="{% url 'character_list' %}" class="btn btn-aot btn-lg">
+            <i class="fas fa-search"></i> Начать исследование
+        </a>
+        <a href="/admin/" class="btn btn-outline-light btn-lg ms-3">
+            <i class="fas fa-lock"></i> Админ-панель
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Загрузка статистики с API
+    async function loadStats() {
+        try {
+            // Загружаем персонажей
+            const charactersRes = await fetch('/api/characters/');
+            const characters = await charactersRes.json();
+            const characterCount = characters.results ? characters.results.length : characters.length;
+            
+            // Загружаем титанов
+            const titansRes = await fetch('/api/titans/');
+            const titans = await titansRes.json();
+            const titanCount = titans.results ? titans.results.length : titans.length;
+            
+            // Считаем людей-титанов (персонажей, у которых есть titan)
+            const shifters = characters.results ? 
+                characters.results.filter(c => c.titan !== null).length : 
+                characters.filter(c => c.titan !== null).length;
+            
+            // Загружаем подразделения
+            const divisionsRes = await fetch('/api/divisions/');
+            const divisions = await divisionsRes.json();
+            const divisionCount = divisions.results ? divisions.results.length : divisions.length;
+            
+            // Анимируем счетчики
+            animateCounter('characterCount', characterCount);
+            animateCounter('titanCount', titanCount);
+            animateCounter('shifterCount', shifters);
+            animateCounter('divisionCount', divisionCount);
+        } catch (error) {
+            console.error('Ошибка загрузки статистики:', error);
+            // Fallback значения
+            document.getElementById('characterCount').innerText = '30+';
+            document.getElementById('titanCount').innerText = '20+';
+            document.getElementById('shifterCount').innerText = '9+';
+            document.getElementById('divisionCount').innerText = '3';
+        }
+    }
+    
+    // Анимация счетчика
+    function animateCounter(elementId, targetValue) {
+        const element = document.getElementById(elementId);
+        let currentValue = 0;
+        const duration = 2000;
+        const increment = targetValue / (duration / 16);
+        
+        const updateCounter = () => {
+            currentValue += increment;
+            if (currentValue >= targetValue) {
+                element.innerText = targetValue;
+                return;
+            }
+            element.innerText = Math.floor(currentValue);
+            requestAnimationFrame(updateCounter);
+        };
+        
+        updateCounter();
+    }
+    
+    // Загрузка известных персонажей
+    async function loadFeaturedCharacters() {
+        const featuredIds = [1, 2, 3, 4]; // ID Эрена, Микасы, Леви, Армина
+        const container = document.getElementById('featuredCharacters');
+        
+        try {
+            for (const id of featuredIds) {
+                const response = await fetch(`/api/characters/${id}/`);
+                const character = await response.json();
+                
+                if (character && character.name) {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-3 col-sm-6 mb-4';
+                    col.innerHTML = `
+                        <div class="featured-card">
+                            <div class="featured-image">
+                                <img src="${character.image || 'https://via.placeholder.com/300x300?text=No+Image'}" 
+                                     alt="${character.name}"
+                                     onerror="this.src='https://via.placeholder.com/300x300?text=Персонаж'">
+                                <div class="featured-overlay">
+                                    <h3 class="featured-name">${character.name}</h3>
+                                </div>
+                            </div>
+                            <div class="featured-info">
+                                <p class="small text-muted mb-2">
+                                    ${character.gender === 'M' ? '♂ Мужской' : '♀ Женский'} | 
+                                    ${character.nationality === 'E' ? '🇪🇦 Эльдиец' : '🇲🇦 Марлиец'}
+                                </p>
+                                <p class="small">${character.description ? character.description.substring(0, 100) + '...' : 'Нет описания'}</p>
+                                <a href="/characters/${character.id}/" class="btn btn-aot btn-sm w-100">Подробнее</a>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(col);
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки персонажей:', error);
+            container.innerHTML = '<div class="col-12 text-center"><p>Не удалось загрузить данные</p></div>';
+        }
+    }
+    
+    // Инициализация при загрузке страницы
+    document.addEventListener('DOMContentLoaded', () => {
+        loadStats();
+        loadFeaturedCharacters();
+    });
+</script>
+{% endblock %}

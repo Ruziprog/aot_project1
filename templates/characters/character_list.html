@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Персонажи Атаки Титанов{% endblock %}
+
+{% block hero %}
+<div class="hero-section text-center py-5" style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('{% static 'images/aot-banner.jpg' %}'); background-size: cover;">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Разведкорпус</h1>
+        <p class="lead">Список всех персонажей вселенной Атаки Титанов</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Фильтры -->
+    <div class="col-md-3">
+        <div class="card bg-dark mb-4">
+            <div class="card-body">
+                <h5 class="card-title text-gold">Фильтры</h5>
+                <form method="get">
+                    <input type="text" name="search" class="form-control mb-2" 
+                           placeholder="Поиск..." value="{{ search_query }}">
+                    
+                    <select name="gender" class="form-control mb-2">
+                        <option value="">Все полы</option>
+                        <option value="M" {% if gender_filter == 'M' %}selected{% endif %}>Мужской</option>
+                        <option value="F" {% if gender_filter == 'F' %}selected{% endif %}>Женский</option>
+                    </select>
+                    
+                    <!-- Дополнительные фильтры (опционально) -->
+                    <select name="nationality" class="form-control mb-2">
+                        <option value="">Все национальности</option>
+                        <option value="E" {% if nationality_filter == 'E' %}selected{% endif %}>Эльдиец</option>
+                        <option value="M" {% if nationality_filter == 'M' %}selected{% endif %}>Марлиец</option>
+                    </select>
+                    
+                    <select name="titan_status" class="form-control mb-2">
+                        <option value="">Все персонажи</option>
+                        <option value="shifter" {% if titan_filter == 'shifter' %}selected{% endif %}>Люди-титаны</option>
+                        <option value="human" {% if titan_filter == 'human' %}selected{% endif %}>Обычные люди</option>
+                    </select>
+                    
+                    <button type="submit" class="btn btn-aot w-100">Применить</button>
+                    
+                    {% if search_query or gender_filter or nationality_filter or titan_filter %}
+                    <a href="{% url 'character_list' %}" class="btn btn-outline-light w-100 mt-2">
+                        Сбросить фильтры
+                    </a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+        
+        <!-- Статистика фильтрации -->
+        <div class="card bg-dark mb-4">
+            <div class="card-body">
+                <h6 class="text-gold">Найдено персонажей:</h6>
+                <h2 class="text-center">{{ characters.count }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Список персонажей -->
+    <div class="col-md-9">
+        <div class="row">
+            {% for character in characters %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="character-card">
+                    <div class="character-status status-{{ character.status|default:'alive' }}">
+                        {{ character.get_status_display|default:"Жив" }}
+                    </div>
+                    {% if character.image %}
+                    <img src="{{ character.image }}" alt="{{ character.name }}">
+                    {% else %}
+                    <img src="{% static 'images/default-avatar.png' %}" alt="{{ character.name }}">
+                    {% endif %}
+                    <div class="p-3">
+                        <h4>{{ character.name }}</h4>
+                        <p class="small text-muted">
+                            {% if character.titan %}
+                            <span class="badge badge-titan">🧬 Человек-титан</span>
+                            {% endif %}
+                            {% if character.division %}
+                            <span class="badge badge-division">⚔️ {{ character.division.name }}</span>
+                            {% endif %}
+                        </p>
+                        <p class="small">{{ character.description|truncatewords:20 }}</p>
+                        <a href="{% url 'character_detail' character.id %}" class="btn btn-aot btn-sm">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p>Персонажи не найдены</p>
+                <a href="{% url 'character_list' %}" class="btn btn-aot">Сбросить фильтры</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

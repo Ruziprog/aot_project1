@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ titan.name }} - Атака Титанов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="info-card">
+                <div class="text-center mb-4">
+                    {% if titan.titan_type == 'colossal' %}
+                    <i class="fas fa-fire" style="font-size: 5rem; color: #ff6b6b;"></i>
+                    {% elif titan.titan_type == 'armor' %}
+                    <i class="fas fa-shield-alt" style="font-size: 5rem; color: #6c757d;"></i>
+                    {% elif titan.titan_type == 'female' %}
+                    <i class="fas fa-female" style="font-size: 5rem; color: #ff69b4;"></i>
+                    {% elif titan.titan_type == 'beast' %}
+                    <i class="fas fa-paw" style="font-size: 5rem; color: #8b4513;"></i>
+                    {% elif titan.titan_type == 'jaw' %}
+                    <i class="fas fa-tooth" style="font-size: 5rem; color: #ffd700;"></i>
+                    {% elif titan.titan_type == 'cart' %}
+                    <i class="fas fa-truck" style="font-size: 5rem; color: #a0522d;"></i>
+                    {% elif titan.titan_type == 'war_hammer' %}
+                    <i class="fas fa-gavel" style="font-size: 5rem; color: #c0c0c0;"></i>
+                    {% elif titan.titan_type == 'attack' %}
+                    <i class="fas fa-fist-raised" style="font-size: 5rem; color: #dc143c;"></i>
+                    {% elif titan.titan_type == 'founding' %}
+                    <i class="fas fa-crown" style="font-size: 5rem; color: #ffd700;"></i>
+                    {% else %}
+                    <i class="fas fa-dragon" style="font-size: 5rem; color: var(--aot-blood);"></i>
+                    {% endif %}
+                    <h1 class="character-name mt-3">{{ titan.name }}</h1>
+                    <p class="text-muted">{{ titan.get_titan_type_display }}</p>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Описание:</div>
+                    <div class="info-value">{{ titan.description|linebreaks }}</div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Характеристики:</div>
+                    <div class="info-value">
+                        <span class="badge-custom">📏 Рост: {{ titan.height|default:"?" }} метров</span>
+                        <span class="badge-custom">⚖️ Вес: {{ titan.weight|default:"?" }} кг</span>
+                        <span class="badge-custom">
+                            {% if titan.can_transform_into_human %}
+                            🔄 Может превращаться в человека
+                            {% else %}
+                            🚫 Чистый титан
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if titan.image %}
+                <div class="info-row">
+                    <div class="info-label">Изображение:</div>
+                    <div class="info-value">
+                        <img src="{{ titan.image }}" alt="{{ titan.name }}" style="max-width: 100%; border-radius: 10px;">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Владельцы титана (шифтеры) -->
+    <div class="info-card mt-4">
+        <h2 class="info-title">
+            <i class="fas fa-user-secret"></i> Владельцы титана
+        </h2>
+        
+        {% if shifters %}
+        <div class="row">
+            {% for shifter in shifters %}
+            <div class="col-md-4 col-lg-3 mb-3">
+                <div class="related-character-card">
+                    <div class="p-3 text-center">
+                        {% if shifter.image %}
+                        <img src="{{ shifter.image }}" alt="{{ shifter.name }}" 
+                             style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">
+                        {% else %}
+                        <i class="fas fa-user" style="font-size: 3rem; color: var(--aot-gold);"></i>
+                        {% endif %}
+                        <h5 class="mt-2 mb-0">{{ shifter.name }}</h5>
+                        <small class="text-muted">
+                            {% if shifter.division %}{{ shifter.division.name }}{% endif %}
+                        </small>
+                        <div class="mt-2">
+                            <a href="{% url 'character_detail' shifter.id %}" class="btn btn-aot btn-sm">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Нет известных владельцев этого титана</p>
+        {% endif %}
+    </div>
+    
+    <div class="mt-4 mb-4">
+        <a href="{% url 'titan_list' %}" class="btn btn-aot">
+            <i class="fas fa-arrow-left"></i> Назад к списку титанов
+        </a>
+    </div>
+</div>
+
+<style>
+    .info-card {
+        background: rgba(30, 30, 40, 0.95);
+        border-radius: 15px;
+        border: 1px solid rgba(201, 160, 61, 0.3);
+        padding: 30px;
+    }
+    
+    .character-name {
+        font-family: 'Cinzel', serif;
+        font-size: 2.5rem;
+        color: var(--aot-gold);
+    }
+    
+    .info-title {
+        font-family: 'Cinzel', serif;
+        font-size: 1.5rem;
+        color: var(--aot-gold);
+        border-left: 4px solid var(--aot-gold);
+        padding-left: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .info-row {
+        display: flex;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .info-label {
+        width: 150px;
+        font-weight: bold;
+        color: var(--aot-gold);
+    }
+    
+    .info-value {
+        flex: 1;
+        color: #e0e0e0;
+    }
+    
+    .badge-custom {
+        background: rgba(201, 160, 61, 0.2);
+        border: 1px solid var(--aot-gold);
+        color: var(--aot-gold);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        margin: 5px;
+        display: inline-block;
+    }
+    
+    .related-character-card {
+        background: rgba(20, 20, 30, 0.8);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .related-character-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+    
+    @media (max-width: 768px) {
+        .info-row {
+            flex-direction: column;
+        }
+        .info-label {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        .character-name {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
